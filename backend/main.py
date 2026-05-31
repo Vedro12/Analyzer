@@ -14,6 +14,7 @@ import aiohttp
 from fastapi.middleware.cors import CORSMiddleware
 from backend.redis_client import get_auth, get_data, get_history_by_session, set_auth, set_data, add_message, clear_auth, clear_data, clear_history 
 from backend.helpers import validate_token_request, get_iam_token, check_folder_exists
+from backend.feedback import FeedbackRequest, save_feedback
 
 
 app = FastAPI()
@@ -243,3 +244,21 @@ def get_history(req: SessionRequest):
         "status": "ok",
         "history": history
     }
+
+@app.post("/feedback")
+def add_feedback(req: FeedbackRequest):
+    try:
+        result = save_feedback(req)
+
+        return {
+            "status": "ok",
+            "message": "Оценка сохранена",
+            "id": result["id"],
+            "created_at": result["created_at"]
+        }
+
+    except Exception as e:
+        return {
+            "status": "error",
+            "message": f"Ошибка сохранения оценки: {str(e)}"
+        }

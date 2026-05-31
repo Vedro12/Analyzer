@@ -10,6 +10,8 @@ const saveTokenBtn = document.getElementById("save-token-btn");
 const tokenError = document.getElementById("token-error");
 const folderError = document.getElementById("folder-error");
 const openSiteBtn = document.getElementById("open-site-btn");
+const tokenContainer = document.getElementById("token-container");
+const tokenToggleBtn = document.getElementById("token-toggle-btn");
 
 let oauthToken = localStorage.getItem("iamToken") || "";
 let folderId = localStorage.getItem("folderId") || "";
@@ -22,6 +24,32 @@ marked.setOptions({
 
 tokenInput.value = oauthToken;
 folderInput.value = folderId;
+sendBtn.onclick = sendMessage;
+collectBtn.onclick = collectData;
+saveTokenBtn.onclick = saveToken;
+
+function setTokenContainerCollapsed(isCollapsed) {
+    tokenContainer.classList.toggle("collapsed", isCollapsed);
+
+    tokenToggleBtn.setAttribute(
+        "aria-label",
+        isCollapsed ? "Развернуть настройки токена" : "Свернуть настройки токена"
+    );
+}
+
+chrome.storage.local.get(["tokenContainerCollapsed"], (result) => {
+    setTokenContainerCollapsed(Boolean(result.tokenContainerCollapsed));
+});
+
+tokenToggleBtn.onclick = () => {
+    const isCollapsed = !tokenContainer.classList.contains("collapsed");
+
+    setTokenContainerCollapsed(isCollapsed);
+
+    chrome.storage.local.set({
+        tokenContainerCollapsed: isCollapsed
+    });
+};
 
 function clearChatUI() {
     chatBox.innerHTML = `
@@ -29,7 +57,8 @@ function clearChatUI() {
             <div class="avatar assistant-avatar"></div>
             <div class="welcome-content">
                 <h3>Привет! С чем я могу помочь сегодня?</h3>
-                <p>Задайте вопрос или проведите диагностику ваших ресурсов в Yandex Cloud.</p>
+                <p>Вы можете задать вопрос или провести диагностику ваших ресурсов в Yandex Cloud.</p>
+                <p>Сейчас я лучше всего помогаю с Compute Cloud, Virtual Private Network, Object Storage.</p>
             </div>
         </div>
     `;
@@ -68,7 +97,11 @@ async function sendMessage() {
         if (data.status !== "ok") {
             addMessage(chatBox, data.message || "Ошибка при получении ответа", "error");
         } else {
-            addMessage(chatBox, data.answer, "assistant");
+            addMessage(chatBox, data.answer, "assistant", {
+                question: message,
+                answer: data.answer,
+                isExtension: true
+            });
         }
 
     } catch (e) {
@@ -176,7 +209,7 @@ saveTokenBtn.onclick = saveToken;
 
 openSiteBtn.onclick = () => {
     chrome.tabs.create({
-        url: "http://84.252.135.249"
+        url: "https://cloudassistant.ru"
     });
 };
 

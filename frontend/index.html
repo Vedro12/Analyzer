@@ -3,6 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        const savedTheme = localStorage.getItem("theme") || "light";
+        document.documentElement.setAttribute("data-theme", savedTheme);
+    </script>
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -61,10 +65,12 @@
                     <span></span>
                 </button>
                 <div class="chat-header-left">
-                    <h2></h2>
                 </div>
 
-                <button id="reset-btn" class="trash-button" title="Очистить историю чата"></button>
+                <div class="chat-header-actions">
+                    <button id="theme-toggle-btn" class="theme-toggle-btn" title="Переключить тему"></button>
+                    <button id="reset-btn" class="trash-button" title="Очистить историю чата"></button>
+                </div>
 
             </header>
                         
@@ -73,7 +79,8 @@
                     <div class="avatar assistant-avatar"></div>
                     <div class="welcome-content">
                         <h3>Привет! С чем я могу помочь сегодня?</h3>
-                        <p>Задайте вопрос или проведите диагностику ваших ресурсов в Yandex Cloud</p>
+                        <p>Вы можете задать вопрос или провести диагностику ваших ресурсов в Yandex Cloud.</p>
+                        <p>Сейчас я лучше всего помогаю с Compute Cloud, Virtual Private Network, Object Storage.</p>
                     </div>
                 </div>
             </div>

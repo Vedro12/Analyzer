@@ -3,9 +3,9 @@ import openai
 import json
 
 client = openai.OpenAI(
-    api_key="*******",
+    api_key="",
     base_url="https://ai.api.cloud.yandex.net/v1",
-    project="***********"
+    project=""
 )
 
 def run_ai_chat(user_input: str, data: dict, history: list | None = None):
@@ -18,9 +18,6 @@ def run_ai_chat(user_input: str, data: dict, history: list | None = None):
                     {json.dumps(data, indent=2, ensure_ascii=False)}
                     У тебя есть БАЗА ПРАВИЛ (используй её для подходящих случаев):
                     {json.dumps(rules, indent=2, ensure_ascii=False)}
-
-                    Ты должен:
-                    - прямо и лаконично отвечать на вопросы пользователя, анализируя его инфраструктуру
                     """
 
 
@@ -32,7 +29,7 @@ def run_ai_chat(user_input: str, data: dict, history: list | None = None):
         "role": "user",
         "content": user_input
     })
-    qwen3 = "gpt://***************/qwen3-235b-a22b-fp8/latest"
+    qwen3 = "gpt://folder-id/qwen3-235b-a22b-fp8/latest"
     response = client.responses.create(
         model=qwen3,
         input=messages,

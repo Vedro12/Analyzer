@@ -3,6 +3,7 @@ const chatBox = document.getElementById("chat-box");
 const userInput = document.getElementById("user-input");
 const sendBtn = document.getElementById("send-btn");
 const collectBtn = document.getElementById("collect-btn");
+const themeToggleBtn = document.getElementById("theme-toggle-btn");
 const resetBtn = document.getElementById("reset-btn");
 const tokenInput = document.getElementById("iam-token-input");
 const folderInput = document.getElementById("folder-id-input");
@@ -29,7 +30,8 @@ function clearChatUI() {
             <div class="avatar assistant-avatar"></div>
             <div class="welcome-content">
                 <h3>Привет! С чем я могу помочь сегодня?</h3>
-                <p>Задайте вопрос или проведите диагностику ваших ресурсов в Yandex Cloud.</p>
+                <p>Вы можете задать вопрос или провести диагностику ваших ресурсов в Yandex Cloud.</p>
+                <p>Сейчас я лучше всего помогаю с Compute Cloud, Virtual Private Network, Object Storage.</p>
             </div>
         </div>
     `;
@@ -68,7 +70,11 @@ async function sendMessage() {
         if (data.status !== "ok") {
             addMessage(chatBox, data.message || "Ошибка при получении ответа", "error");
         } else {
-            addMessage(chatBox, data.answer, "assistant");
+            addMessage(chatBox, data.answer, "assistant", {
+                question: message,
+                answer: data.answer,
+                isExtension: false
+            });
         }
 
     } catch (e) {
@@ -166,18 +172,52 @@ userInput.addEventListener("keydown", e => {
     }
 });
 
-setupPasswordToggle();
-
 window.addEventListener("load", async () => {
     clearChatUI();
     initOnboarding();
-
+    initTheme();
+    setupPasswordToggle();
+    
     try {
         await loadHistory(chatBox, sessionId);
     } catch (e) {
         console.error("Failed to load history:", e);
     }
 });
+
+const THEME_STORAGE_KEY = "theme";
+
+function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+
+    if (themeToggleBtn) {
+        themeToggleBtn.title = theme === "dark"
+            ? "Переключить на светлую тему"
+            : "Переключить на тёмную тему";
+
+        themeToggleBtn.setAttribute(
+            "aria-label",
+            theme === "dark"
+                ? "Переключить на светлую тему"
+                : "Переключить на тёмную тему"
+        );
+    }
+}
+
+function initTheme() {
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "light";
+    applyTheme(savedTheme);
+
+    if (!themeToggleBtn) return;
+
+    themeToggleBtn.onclick = () => {
+        const currentTheme = document.documentElement.getAttribute("data-theme") || "light";
+        const nextTheme = currentTheme === "dark" ? "light" : "dark";
+
+        applyTheme(nextTheme);
+    };
+}
 
 /* =========================
    ONBOARDING
